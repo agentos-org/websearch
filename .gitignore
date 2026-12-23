@@ -1,0 +1,28 @@
+# Dart library dependencies and generated files
+.dart_tool/
+.pub/
+.pub-cache/
+.packages
+/pubspec.lock
+/pubspec_overrides.yaml
+/build/
+/coverage/
+/doc/api/
+
+# Local configuration
+.env
+.env.local
+.env.*.local
+
+# Editors, OS metadata and logs
+.idea/
+*.iml
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.log
+
+# Local benchmark output. Keep BENCHMARK.md and tool/benchmark.dart.
+/benchmark*.jsonl
+/compare*.jsonl
