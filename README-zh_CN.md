@@ -1,6 +1,6 @@
 # websearch
 
-[English](README.md) · **简体中文**
+[English](https://github.com/agentos-org/websearch/blob/main/README.md) · **简体中文**
 
 在原生 Dart 和 Flutter 应用中搜索公开网页。一次调用即可获得排好序的 HTTPS 链接、摘要以及各搜索引擎的响应报告。支持 Dart VM、Android 和 iOS，无需浏览器、账号、API Key 或独立后端服务。由于使用了 `dart:io`，暂不支持 Flutter Web。
 
@@ -23,7 +23,7 @@ dependencies:
       ref: 0.1.0
 ```
 
-如果已签出本仓库，可直接运行[示例](example/websearch_example.dart)。它会将示例关键词发送给公开搜索引擎。
+如果已签出本仓库，可直接运行[示例](https://github.com/agentos-org/websearch/blob/main/example/websearch_example.dart)。它会将示例关键词发送给公开搜索引擎。
 
 ```sh
 dart pub get
@@ -71,7 +71,7 @@ final selected = WebSearch(
 );
 ```
 
-`SearchEngine` 提供 13 个适配器，包括 `duckduckgo`、`so360`、`sogou`、`bing`、`yandex`、`mojeek`、`yahoo`、`baidu`、`google`、`brave`、`qwant`、`ecosia`、`startpage`。其中 `so360` 在命令行和 JSON 中的 ID 为 `360`。不同地区的可用性和网页格式可能变化，可参考[实测记录](BENCHMARK.md)。
+`SearchEngine` 提供 13 个适配器，包括 `duckduckgo`、`so360`、`sogou`、`bing`、`yandex`、`mojeek`、`yahoo`、`baidu`、`google`、`brave`、`qwant`、`ecosia`、`startpage`。其中 `so360` 在命令行和 JSON 中的 ID 为 `360`。不同地区的可用性和网页格式可能变化，可参考[实测记录](https://github.com/agentos-org/websearch/blob/main/BENCHMARK.md)。
 
 ## 取消搜索
 
@@ -122,7 +122,7 @@ dart analyze
 dart test
 ```
 
-[实测脚本](tool/benchmark.dart) 需要显式指定 `--live`。脚本会将预设的公开问题发给真实搜索引擎，每个问题和客户端组合输出一行 JSON。每次可按需选择一条命令。
+[实测脚本](https://github.com/agentos-org/websearch/blob/main/tool/benchmark.dart) 需要显式指定 `--live`。脚本会将预设的公开问题发给真实搜索引擎，每个问题和客户端组合输出一行 JSON。每次可按需选择一条命令。
 
 ```sh
 dart run tool/benchmark.dart --live auto > benchmark.jsonl
@@ -135,4 +135,4 @@ dart run tool/benchmark.dart --live
 
 ## 许可证
 
-[MIT License](LICENSE) · Copyright (c) 2026 Litevar
+[MIT License](https://github.com/agentos-org/websearch/blob/main/LICENSE) · Copyright (c) 2026 Litevar
