@@ -60,7 +60,7 @@ By default the client queries engines in pairs, in this order.
 2. Yandex and either Sogou for queries containing Chinese characters or Bing for other queries.
 3. Mojeek and Yahoo.
 
-The next pair starts if all pending requests finish without a match or if 1.5 seconds pass without a usable result. Once a match is available, the client skips any pairs it has not yet started. The default budget is eight seconds overall, with a four-second limit per engine.
+The next pair starts if all pending requests finish without a match or if 1.5 seconds pass without a usable result. Once a match is available, the client skips any pairs it has not yet started. When at least two sources return useful results and ten distinct candidates remain, the client aborts outstanding requests. The default budget is eight seconds overall, with a four-second limit per engine.
 
 To control where a query goes, provide a nonempty `engines` list. The client then queries only those engines, in order, in batches of up to six. All batches share the same timeout.
 
@@ -109,7 +109,7 @@ Reuse a client to preserve cooldowns. Rate limits, verification challenges, acce
 
 - The default transport sends keywords and a language preference to public search engines. Sites can see the query and source IP. Keep personal data and secrets out of queries. Requests use separate HTTP clients, carry no account cookies or API tokens, and do not follow redirects.
 - Responses are limited to 2 MiB and parsed in a separate isolate. The parser keeps HTTPS links, caps titles at 180 Unicode code points and snippets at 240, and filters common ads.
-- Ranking considers query terms, titles, hostnames, and each engine's result position. It filters near-duplicate titles and limits repeated hosts in the first five results. Deduplication ignores URL fragments and common tracking parameters while preserving the selected link.
+- Ranking considers query terms, title language, hostnames and each engine's result position. For time-sensitive queries it also considers years in titles. For a URL shared by DuckDuckGo and Bing, only the stronger vote counts. Deduplication ignores fragments, the order of distinct query keys and common tracking parameters while preserving the selected link. It also filters similar titles. At most two of the first five results can share a hostname, ignoring the `www.` prefix.
 - Search does not open result links. Treat third-party text as unverified and validate destinations and redirects before fetching pages.
 
 ## Test and benchmark
@@ -129,7 +129,11 @@ dart run tool/benchmark.dart --live auto > benchmark.jsonl
 dart run tool/benchmark.dart --live auto --topics
 dart run tool/benchmark.dart --live duckduckgo 360 --english-first
 dart run tool/benchmark.dart --live
+dart run tool/compare.dart --live > compare.jsonl
+dart run tool/compare.dart --live --auto > compare-auto.jsonl
 ```
+
+`compare.dart` rotates through configurations of two, four and six engines for the same 14 Chinese and English queries. Pass `--auto` to test the default scheduler separately. Compare the request count (`sent`), engine outcomes (`status`) and response body size (`bytes`) together.
 
 `auto` tests the default combination. Engine IDs test those engines separately. Omitting IDs tests all 13 separately. `--topics` uses open-ended questions, and `--english-first` reverses the order of each language pair. Local `benchmark*.jsonl` files are ignored by Git.
 

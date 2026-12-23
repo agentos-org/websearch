@@ -60,7 +60,7 @@ Future<void> main() async {
 2. Yandex 和一个按关键词选择的引擎。含汉字时使用搜狗，其他情况使用 Bing。
 3. Mojeek 和 Yahoo。
 
-如果当前请求都已结束但没有可用结果，或等待 1.5 秒仍没有可用结果，客户端会启动下一组。只要已有可用结果，就不会为了凑足数量再启动一组。默认总超时为 8 秒，单个引擎最多等待 4 秒。
+如果当前请求都已结束但没有可用结果，或等待 1.5 秒仍没有可用结果，客户端会启动下一组。只要已有可用结果，就不会为了凑足数量再启动一组。至少两家返回可用结果且去重后达到 10 条时，客户端会中止剩余请求。默认总超时为 8 秒，单个引擎最多等待 4 秒。
 
 如需限制关键词的发送范围，传入非空的 `engines` 列表。显式指定后，客户端只查询列表中的引擎，按顺序分批执行，每批最多并发六家，所有批次共享总超时。
 
@@ -109,7 +109,7 @@ Future<SearchResponse?> searchUntilCancelled(
 
 - 默认网络实现会将关键词和语言偏好发送给公开搜索引擎。网站能看到查询内容和来源 IP，请避免在关键词中包含个人信息和密钥。每次请求使用独立的 HTTP 客户端，不携带账号 Cookie 或 API 令牌，也不跟随重定向。
 - 单次响应上限为 2 MiB，解析在独立的 isolate 中进行。解析器过滤常见广告，只保留 HTTPS 链接，标题最多 180 个 Unicode 码点，摘要最多 240 个。
-- 排序综合考虑关键词、标题、域名和各引擎内的排名。结果会过滤相似标题，并限制前五条中重复出现的域名。去重时忽略网址片段和常见跟踪参数，返回时保留选中的原始链接。
+- 排序综合考虑关键词、标题语言、域名和各引擎内的排名。明确查询近期信息时，标题年份也参与打分。DuckDuckGo 和 Bing 命中同一链接时只计较高的一票。去重时忽略网址片段、不同参数名的顺序和常见跟踪参数，返回时保留选中的原始链接。相似标题会合并，前五条中同一主机名最多出现两次，比较时忽略 `www.` 前缀。
 - 搜索不会自动打开结果链接。第三方文本有待核实，读取正文前还需检查目标地址和重定向。
 
 ## 测试与实测
@@ -129,7 +129,11 @@ dart run tool/benchmark.dart --live auto > benchmark.jsonl
 dart run tool/benchmark.dart --live auto --topics
 dart run tool/benchmark.dart --live duckduckgo 360 --english-first
 dart run tool/benchmark.dart --live
+dart run tool/compare.dart --live > compare.jsonl
+dart run tool/compare.dart --live --auto > compare-auto.jsonl
 ```
+
+`compare.dart` 使用相同的 14 个中英文问题，轮换测试 2、4、6 路配置。传入 `--auto` 可单独复测默认调度。比较结果时同时检查实际请求数 `sent`、各引擎状态 `status` 和读取的响应体字节数 `bytes`。
 
 `auto` 测试默认组合。指定引擎 ID 会分别测试对应引擎，省略 ID 则逐一测试全部 13 家。`--topics` 切换为开放式问题，`--english-first` 将每组问题调整为英文在前。Git 会忽略本地生成的 `benchmark*.jsonl` 文件。
 
